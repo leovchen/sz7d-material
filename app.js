@@ -334,13 +334,13 @@ function renderHome(){
     '以 <b>深圳各区统考与名校校卷</b> 为主（'+g.local+' 组），共覆盖 <b>'+
     (yrs[0]||'2021')+'—'+(yrs[yrs.length-1]||'2027')+'</b> 学年的<b>全部非选择题</b>：'+
     '材料题、辨析题按单元、课时、考点逐题练习，材料、配图、表格完整呈现，参考答案与逐问解析一问不漏；'+
-    '覆盖统编版全册 <b>4 单元 13 课</b>。';
+    '覆盖统编版 4 单元中真题实际出现的 <b>'+g.lessons+' 课 '+g.points+' 考点</b>。';
 
   if($('heroStats')) $('heroStats').innerHTML =
     '<div class="st"><div class="n">'+g.groups+'<small>组</small></div><div class="l">材料题</div></div>'+
     '<div class="st"><div class="n">'+g.subs+'<small>问</small></div><div class="l">非选择题设问</div></div>'+
     '<div class="st"><div class="n">'+g.papers+'<small>套</small></div><div class="l">独立试卷</div></div>'+
-    '<div class="st"><div class="n">13<small>课</small></div><div class="l">全册覆盖</div></div>';
+    '<div class="st"><div class="n">'+g.lessons+'<small>课</small></div><div class="l">真题覆盖</div></div>';
 
   var mark=loadStore().marks||{};
   function set(id,v){ var e=$(id); if(e) e.textContent=v; }
@@ -1373,6 +1373,14 @@ function hudUpdate(){
   QZ.marks=st.marks||{};
 }
 
+/* 聚合数据兼容 name/count 与 n/c 两种写法，避免缓存旧数据时显示 undefined */
+function aggName(x){ return typeof x==='string'?x:String((x&&(x.n||x.name))||''); }
+function aggCount(x){
+  if(typeof x==='number') return x;
+  if(!x||typeof x!=='object') return 0;
+  return x.c!==undefined?x.c:(x.count!==undefined?x.count:0);
+}
+
 /* ===================== 按课时 ===================== */
 function renderPoints(){
   var units=MG.units||[];
@@ -1411,8 +1419,10 @@ function showUnit(u,node){
     h+='<div class="sec" style="margin-top:24px"><div class="sh"><h2 style="font-size:17px">本单元考点</h2>'+
       '<span class="rt">按考查组数</span></div><div class="g3">';
     pts.forEach(function(p){
-      h+='<button class="mode mini" onclick="startPoint(\''+esc(p.name).replace(/'/g,"\\'")+'\')">'+
-        '<h3>'+esc(p.name)+'</h3><div class="mt"><i>考查 '+p.count+' 组</i></div></button>';
+      var name=aggName(p);
+      var cnt=aggCount(p)||((MG.pointCount||{})[name]||0);
+      h+='<button class="mode mini" onclick="startPoint(\''+esc(name).replace(/'/g,"\\'")+'\')">'+
+        '<h3>'+esc(name)+'</h3><div class="mt"><i>考查 '+cnt+' 组</i></div></button>';
     });
     h+='</div></div>';
   }
@@ -1426,8 +1436,9 @@ function renderSchools(){
   var sch=MG.schoolAll||[], dist=MG.districts||[];
   function mk(arr){
     return arr.map(function(x){
-      return '<button class="mode mini" onclick="startSchool(\''+esc(x.n).replace(/'/g,"\\'")+'\')">'+
-        '<h3>'+esc(x.n)+'</h3><div class="mt"><i>'+x.c+' 组</i></div></button>';
+      var name=aggName(x), cnt=aggCount(x);
+      return '<button class="mode mini" onclick="startSchool(\''+esc(name).replace(/'/g,"\\'")+'\')">'+
+        '<h3>'+esc(name)+'</h3><div class="mt"><i>'+cnt+' 组</i></div></button>';
     }).join('');
   }
   if($('schoolTotal')) $('schoolTotal').textContent=sch.length+' 所 · '+dist.length+' 个区统考 · '+MG.groups+' 组';
@@ -1444,8 +1455,9 @@ function renderCities(){
   if($('cityTotal')) $('cityTotal').textContent=arr.length+' 市 · '+MG.extGroups+' 组';
   if(!arr.length){ box.innerHTML='<div class="noimg">暂无外地卷。</div>'; return; }
   box.innerHTML='<div class="g3">'+arr.map(function(x){
-    return '<button class="mode mini" onclick="startCity(\''+esc(x.n).replace(/'/g,"\\'")+'\')">'+
-      '<h3>'+esc(x.n)+'</h3><div class="mt"><i>'+x.c+' 组</i></div></button>';
+    var name=aggName(x), cnt=aggCount(x);
+    return '<button class="mode mini" onclick="startCity(\''+esc(name).replace(/'/g,"\\'")+'\')">'+
+      '<h3>'+esc(name)+'</h3><div class="mt"><i>'+cnt+' 组</i></div></button>';
   }).join('')+'</div>';
 }
 

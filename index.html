@@ -1504,7 +1504,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
 <div class="topbar">
   <div class="tbin">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5V5a1.5 1.5 0 011.5-1.5H12v17H5.5A1.5 1.5 0 004 20.5z"/><path d="M20 20.5V5a1.5 1.5 0 00-1.5-1.5H12v17h6.5A1.5 1.5 0 0120 20.5z"/><path d="M7 8h2M7 11.5h2M15 8h2M15 11.5h2" stroke-width="1.5" opacity=".65"/></svg></div>
-    <div class="brand"><b>七上道法 · 材料问答题库<em class="city">深圳</em></b><span>深圳真题 · 统编版 2024 · 4 单元 13 课</span></div>
+    <div class="brand"><b>七上道法 · 材料问答题库<em class="city">深圳</em></b><span>深圳真题 · 统编版 2024 · 4 单元 · 真题覆盖 10 课</span></div>
     <div class="navs">
       <button class="nv on" id="nv-home" onclick="go('home')">首页</button>
       <button class="nv" id="nv-points" onclick="go('points')">按课时</button>
@@ -1587,7 +1587,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
       <button class="mode" onclick="startSeq()">
         <span class="ser">07</span><span class="idx">系统复习</span>
         <h3>全库顺序刷题</h3>
-        <p>按第 1 课 → 第 13 课，单元 → 课时 → 考点一路刷到底。</p>
+        <p>按真题实际出现的课时，单元 → 课时 → 考点一路刷到底。</p>
         <div class="mt"><i id="m6n">0 组</i><i>可中断续做</i></div>
         <span class="go">开始练习 →</span>
       </button>
@@ -1637,7 +1637,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
   </div>
 
   <footer>
-    <b>数据来源</b>：用户本地真题集（2020—2027 学年），覆盖深圳 9 个区统考卷与 18 所名校校卷，共 49 套七上道法期末／期中／月考试卷，合计 103 组材料题、244 个小问。<br>
+    <b>数据来源</b>：用户本地真题集（2020—2027 学年），覆盖深圳 9 个区统考卷与 18 所名校校卷，共 49 套七上道法期末／期中／月考试卷，合计 103 组材料题、243 个小问。<br>
     <b>说明</b>：材料、设问、参考答案与解析均取自原卷解析版，未改写；原卷未附答案的如实标注。<br>
     <b>使用</b>：练习进度、自评与待复习标记保存在本机浏览器，离线可用；清除浏览器数据会重置。
   </footer>
@@ -1648,7 +1648,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
   <button class="back" onclick="goBack()">返回上一层</button>
   <div class="sec" style="margin-top:4px">
     <div class="sh"><span class="sn">01</span><h2>按课时练习</h2><span class="rt" id="ptTotal"></span></div>
-    <p class="ssub">全册 13 课按 4 个单元分组，展开后可见课时与考点题量。</p>
+    <p class="ssub">真题实际覆盖的 10 课按 4 个单元分组，展开后可见课时与考点题量。</p>
     <div class="filters" id="unitFilter"></div>
     <div id="pointList"></div>
   </div>
@@ -1704,7 +1704,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
   <div class="sec" style="margin-top:4px">
     <div class="sh"><span class="sn">01</span><h2>搜题</h2><span class="rt">题干 / 材料 / 考点 / 学校 / QID</span></div>
     <div class="srchbar">
-      <input id="searchInput" type="search" placeholder="输入关键词，如：商鞅变法、都江堰、甲骨文，或 QID 如 M0074" onkeydown="if(event.key==='Enter')doSearch()">
+      <input id="searchInput" type="search" placeholder="输入关键词，如：友谊的特质、做更好的自己、网上交友，或 QID 如 M0069" onkeydown="if(event.key==='Enter')doSearch()">
       <button class="btn pri sm" onclick="doSearch()">搜索</button>
     </div>
     <div id="searchResult"></div>
@@ -1723,7 +1723,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
     </div>
     <p class="ssub">点「导出 PDF」会打开打印对话框，选择「目标：另存为 PDF」即可得到一份干净的讲义；建议在「更多设置」里勾选「背景图形」以保留色块。</p>
   </div>
-  <div class="hbintro"><p class="ssub">基于深圳 103 组真题非选择题规律提炼 · 覆盖统编版七上全部 4 单元 13 课</p><div class="stats"><div class="st"><div class="n">103</div><div class="l">组材料题提炼</div></div><div class="st"><div class="n">244</div><div class="l">小问逐问拆解</div></div><div class="st"><div class="n">6</div><div class="l">大题型模板</div></div><div class="st"><div class="n">33</div><div class="l">组配图题</div></div></div></div><div class="hbtoc"><a href="javascript:void(0)" onclick="hbJump('1')"><span class="n">第1章</span><span>读题</span></a><a href="javascript:void(0)" onclick="hbJump('2')"><span class="n">第2章</span><span>读材料</span></a><a href="javascript:void(0)" onclick="hbJump('3')"><span class="n">第3章</span><span>急救</span></a><a href="javascript:void(0)" onclick="hbJump('4')"><span class="n">第4章</span><span>辨析</span></a><a href="javascript:void(0)" onclick="hbJump('5')"><span class="n">第5章</span><span>做法</span></a><a href="javascript:void(0)" onclick="hbJump('6')"><span class="n">第6章</span><span>综合</span></a><a href="javascript:void(0)" onclick="hbJump('7')"><span class="n">第7章</span><span>模板</span></a><a href="javascript:void(0)" onclick="hbJump('8')"><span class="n">第8章</span><span>算分</span></a><a href="javascript:void(0)" onclick="hbJump('9')"><span class="n">第9章</span><span>抢分</span></a><a href="javascript:void(0)" onclick="hbJump('10')"><span class="n">第10章</span><span>考点</span></a></div><div class="hb"><div class="hbch" id="hbch-1"><h3><span class="no">第1章</span>读题：动笔前的三个动作</h3>
+  <div class="hbintro"><p class="ssub">基于深圳 103 组真题非选择题规律提炼 · 覆盖真题实际出现的 4 单元 10 课</p><div class="stats"><div class="st"><div class="n">103</div><div class="l">组材料题提炼</div></div><div class="st"><div class="n">243</div><div class="l">小问逐问拆解</div></div><div class="st"><div class="n">6</div><div class="l">大题型模板</div></div><div class="st"><div class="n">26</div><div class="l">组配图题</div></div></div></div><div class="hbtoc"><a href="javascript:void(0)" onclick="hbJump('1')"><span class="n">第1章</span><span>读题</span></a><a href="javascript:void(0)" onclick="hbJump('2')"><span class="n">第2章</span><span>读材料</span></a><a href="javascript:void(0)" onclick="hbJump('3')"><span class="n">第3章</span><span>急救</span></a><a href="javascript:void(0)" onclick="hbJump('4')"><span class="n">第4章</span><span>辨析</span></a><a href="javascript:void(0)" onclick="hbJump('5')"><span class="n">第5章</span><span>做法</span></a><a href="javascript:void(0)" onclick="hbJump('6')"><span class="n">第6章</span><span>综合</span></a><a href="javascript:void(0)" onclick="hbJump('7')"><span class="n">第7章</span><span>模板</span></a><a href="javascript:void(0)" onclick="hbJump('8')"><span class="n">第8章</span><span>算分</span></a><a href="javascript:void(0)" onclick="hbJump('9')"><span class="n">第9章</span><span>抢分</span></a><a href="javascript:void(0)" onclick="hbJump('10')"><span class="n">第10章</span><span>考点</span></a></div><div class="hb"><div class="hbch" id="hbch-1"><h3><span class="no">第1章</span>读题：动笔前的三个动作</h3>
 <p class="lead">道法材料题一道通常 2—3 问、共 10—14 分。设问读偏一步，后面写再多字也不得分。</p>
 
 <h4>动作一：先扫全部设问，再读材料</h4>
@@ -1969,7 +1969,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
 
 <div class="tip"><b>最后 5 分钟做什么</b>：不写新内容，只做三件事——检查是否漏问（几个问号就要几段答案）、检查主体是否写对（青少年／国家）、检查每问是否分条。这三项检查平均能补回 2—3 分。</div>
 </div><div class="hbch" id="hbch-10"><h3><span class="no">第10章</span>全册高频考点速览</h3>
-<p class="lead">下表是本库 244 个设问按课次统计的命题热点，考前最后一遍就看这张表。</p>
+<p class="lead">下表是本库 243 个设问按课次统计的命题热点，考前最后一遍就看这张表。</p>
 
 <h4>按课次的核心结论</h4>
 <table>
