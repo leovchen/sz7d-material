@@ -848,7 +848,7 @@ function randomNext(){
     var pool=INDEX.length?INDEX:ALL;
     var list=pickRandom(pool,30,done);
     if(list.length<30) list=pickRandom(pool,30,null);   /* 剩余不足就整库重抽 */
-    startQuiz(list,'随机练习 · 第'+(readResultCount()+2)+'组','random',{defer:true});
+    startQuiz(list,'随机练习 · 第'+(readResultCount()+1)+'组','random',{defer:true});
   });
 }
 function readResultCount(){
@@ -1283,10 +1283,19 @@ function renderResult(){
 
   if($('resTitle')) $('resTitle').textContent=res.mode||'练习结果';
 
+  var isRandom = res.kind==='random' || /随机/.test(res.mode||'');
   var h='<div class="sec" style="margin-top:4px">'+
     '<div class="sh"><span class="sn">RS</span><h2>'+esc(res.mode||'练习结果')+'</h2>'+
-    '<span class="rt">'+(res.at?new Date(res.at).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</span></div>'+
-    '<div class="stats" style="grid-template-columns:repeat(4,1fr)">'+
+    '<span class="rt">'+(res.at?new Date(res.at).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</span></div>';
+  /* 随机练习：结算页最顶部就给"下一组 30 题"，不用往下翻 */
+  if(isRandom){
+    h+='<div class="resnext">'+
+      '<div class="rnbox"><b>做完这一组了</b>'+
+        '<span>随机练习每组 30 题，系统会尽量避开刚做过的题</span></div>'+
+      '<button class="btn pri rnbtn" onclick="randomNext()">下一组 30 题 →</button>'+
+    '</div>';
+  }
+  h+='<div class="stats" style="grid-template-columns:repeat(4,1fr)">'+
       '<div class="st"><div class="n">'+items.length+'<small>组</small></div><div class="l">本次题量</div></div>'+
       '<div class="st"><div class="n">'+wrote+'<small>组</small></div><div class="l">写了答案</div></div>'+
       '<div class="st"><div class="n">'+rev+'<small>组</small></div><div class="l">展开过答案</div></div>'+
@@ -1307,16 +1316,6 @@ function renderResult(){
       (none?'<span class="rsc non">未自评 '+none+'</span>':'')+
       (marked?'<span class="rsc mk">待复习 '+marked+'</span>':'')+
     '</div>';
-
-  /* 随机练习：突出"下一组 30 题" */
-  var isRandom = res.kind==='random' || /随机/.test(res.mode||'');
-  if(isRandom){
-    h+='<div class="resnext">'+
-      '<div class="rnbox"><b>做完这一组了</b>'+
-        '<span>随机练习每组 30 题，系统会尽量避开刚做过的题</span></div>'+
-      '<button class="btn pri rnbtn" onclick="randomNext()">下一组 30 题 →</button>'+
-    '</div>';
-  }
 
   var acts=[];
   if(isRandom) acts.push('<button class="btn gho" onclick="randomNext()">再来一组 30 题</button>');
