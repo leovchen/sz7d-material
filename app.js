@@ -1514,38 +1514,61 @@ function doSearch(kwIn){
   window._lastKw=kw;
   var box=$('searchResult'); if(!box) return;
   if(!kw){ box.innerHTML='<div class="noimg">输入关键词再搜。</div>'; return; }
+  /* 搜索以前走 withFull：必须等 9 个详情分片（1.8MB）全部到位才能出结果，
+     一旦某片加载失败就永远停在「正在检索…」，连题号都搜不了。
+     改为：先用首屏即就绪的精简索引（21KB，含 qid/考点/卷名）即时出结果，
+     全量数据到位后再用 doSearchRefresh 补一次精确摘要。 */
   box.innerHTML='<div class="noimg">正在检索…</div>';
-  withFull(function(){
-    var up=kw.toUpperCase();
-    // 题号简写：M42 / 42 / 0042 都能指向 M0042（抽数字、去前导零后比）。
-    var kwNum=/^[a-zA-Z]?\d{1,5}$/.test(kw)?String(parseInt((/\d+/.exec(kw)||['0'])[0],10)):'';
-    var res=ALL.filter(function(r){
-      if((r.qid||'').toUpperCase().indexOf(up)>=0) return true;
-      if(kwNum){
-        var rn=(/\d+/.exec(r.qid||'')||[''])[0];
-        if(rn && String(parseInt(rn,10))===kwNum) return true;
-      }
-      return searchBlob(r).indexOf(kw)>=0;
-    });
-    if(!res.length){ box.innerHTML='<div class="noimg">没找到含「'+esc(kw)+'」的题目，换个关键词试试。</div>'; return; }
-    var h='<div class="sec" style="margin-top:20px"><div class="sh"><h2>找到 '+res.length+' 组</h2>'+
-      '<span class="rt">点题进入练习</span></div>';
-    var LIMIT=60;
-    res.slice(0,LIMIT).forEach(function(r){
-      var sn=hitSnippet(r,kw);
-      h+='<button class="lr" style="width:100%;margin-bottom:8px;align-items:flex-start" onclick="startOne('+r.id+')">'+
-        '<span class="ln">'+esc(r.qid)+'</span>'+
-        '<span class="lt" style="white-space:normal;line-height:1.7">'+
-          (sn.f?'<b style="color:var(--green);font-size:11.5px">【'+sn.f+'】</b>':'')+markify(sn.s,kw)+'</span>'+
-        '<span class="lc">'+esc(r.year+' '+r.stage)+'</span></button>';
-    });
-    if(res.length>LIMIT){
-      h+='<div style="text-align:center;margin-top:8px"><button class="btn gho sm" onclick="searchMore()">加载更多（已显示 '+LIMIT+' / '+res.length+'）</button></div>';
-      window._searchRes=res; window._searchShown=LIMIT;
-    }
-    h+='</div>';
-    box.innerHTML=h;
+  withData(function(){ renderSearchResults(kw); });
+}
+/* 用当前内存里的数据渲染搜索结果：有全量用全量，否则退回精简索引 */
+function renderSearchResults(kw){
+  var box=$('searchResult'); if(!box || window._lastKw!==kw) return;
+  var up=kw.toUpperCase();
+  // 题号简写：M42 / 42 / 0042 都能指向 M0042（抽数字、去前导零后比）。
+  var kwNum=/^[a-zA-Z]?\d{1,5}$/.test(kw)?String(parseInt((/\d+/.exec(kw)||['0'])[0],10)):'';
+  var full=ALL_READY&&ALL.length;
+  var src=full?ALL:(INDEX||[]);
+  var numMatch=function(r){
+    if(!kwNum) return false;
+    var rn=(/\d+/.exec(r.qid||'')||[''])[0];
+    return !!rn && String(parseInt(rn,10))===kwNum;
+  };
+  var res=src.filter(function(r){
+    if((r.qid||'').toUpperCase().indexOf(up)>=0) return true;
+    if(numMatch(r)) return true;
+    if(full) return searchBlob(r).indexOf(kw)>=0;
+    // 精简索引：只用现成字段匹配（题干不在索引里，全量到位后会补搜）
+    return [r.point,r.paper,r.school,r.lessonName,r.unitName,r.year,r.stage]
+      .some(function(v){ return String(v||'').indexOf(kw)>=0; });
   });
+  if(!res.length){
+    box.innerHTML='<div class="noimg">没找到含「'+esc(kw)+'」的题目，换个关键词试试。</div>';
+    return;
+  }
+  var h='<div class="sec" style="margin-top:20px"><div class="sh"><h2>找到 '+res.length+' 组</h2>'+
+    '<span class="rt">点题进入练习</span></div>';
+  var LIMIT=60;
+  res.slice(0,LIMIT).forEach(function(r){
+    var sn=full?hitSnippet(r,kw):{f:'',s:''};
+    var brief=sn.s||((r.point?('【'+r.point+'】 '):'')+(r.paper||'')+' · '+(r.lessonName||''));
+    h+='<button class="lr" style="width:100%;margin-bottom:8px;align-items:flex-start" onclick="startOne('+r.id+')">'+
+      '<span class="ln">'+esc(r.qid)+'</span>'+
+      '<span class="lt" style="white-space:normal;line-height:1.7">'+
+        (sn.f?'<b style="color:var(--green);font-size:11.5px">【'+sn.f+'】</b>':'')+markify(brief,kw)+'</span>'+
+      '<span class="lc">'+esc(r.year+' '+r.stage)+'</span></button>';
+  });
+  if(res.length>LIMIT){
+    h+='<div style="text-align:center;margin-top:8px"><button class="btn gho sm" onclick="searchMore()">加载更多（已显示 '+LIMIT+' / '+res.length+'）</button></div>';
+    window._searchRes=res; window._searchShown=LIMIT;
+  }
+  h+='</div>';
+  box.innerHTML=h;
+}
+/* 全量数据到位后补一次：用完整题干/答案/解析重搜，摘要更精准 */
+function doSearchRefresh(){
+  var kw=window._lastKw;
+  if(kw && $('searchResult')) renderSearchResults(kw);
 }
 function searchMore(){
   var res=window._searchRes||[], kw=window._lastKw||'', shown=window._searchShown||60;
