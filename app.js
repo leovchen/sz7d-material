@@ -1517,8 +1517,14 @@ function doSearch(kwIn){
   box.innerHTML='<div class="noimg">正在检索…</div>';
   withFull(function(){
     var up=kw.toUpperCase();
+    // 题号简写：M42 / 42 / 0042 都能指向 M0042（抽数字、去前导零后比）。
+    var kwNum=/^[a-zA-Z]?\d{1,5}$/.test(kw)?String(parseInt((/\d+/.exec(kw)||['0'])[0],10)):'';
     var res=ALL.filter(function(r){
       if((r.qid||'').toUpperCase().indexOf(up)>=0) return true;
+      if(kwNum){
+        var rn=(/\d+/.exec(r.qid||'')||[''])[0];
+        if(rn && String(parseInt(rn,10))===kwNum) return true;
+      }
       return searchBlob(r).indexOf(kw)>=0;
     });
     if(!res.length){ box.innerHTML='<div class="noimg">没找到含「'+esc(kw)+'」的题目，换个关键词试试。</div>'; return; }
