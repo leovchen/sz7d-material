@@ -557,8 +557,12 @@ footer b{color:var(--ink2)}
   .tbin{padding:9px 15px;gap:9px}
   .brand span{display:none}
   .brand b{font-size:13.5px}
-  .nv{padding:6px 10px;font-size:12.5px}
-  .navs .nv:not(.on){display:none}
+  .nv{padding:6px 8px;font-size:11.5px;flex:0 0 auto}
+  .nv .ic{display:none}
+  .navs{min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .navs::-webkit-scrollbar{display:none}
+  .brand{min-width:0;overflow:hidden}
+  .brand b{overflow:hidden;text-overflow:ellipsis}
   .hud{display:none}
   .btn{padding:10px 16px;font-size:13px}
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -1504,7 +1508,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
 <div class="topbar">
   <div class="tbin">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5V5a1.5 1.5 0 011.5-1.5H12v17H5.5A1.5 1.5 0 004 20.5z"/><path d="M20 20.5V5a1.5 1.5 0 00-1.5-1.5H12v17h6.5A1.5 1.5 0 0120 20.5z"/><path d="M7 8h2M7 11.5h2M15 8h2M15 11.5h2" stroke-width="1.5" opacity=".65"/></svg></div>
-    <div class="brand"><b>七上道法 · 材料问答题库<em class="city">深圳</em></b><span>深圳真题 · 统编版 2024 · 4 单元 · 真题覆盖 10 课</span></div>
+    <div class="brand"><b>七上道法 · 材料问答题库<em class="city">深圳</em></b><span>深圳真题 · 统编版 2024 · 4 单元 · 覆盖 13 课（含跨课综合题）</span></div>
     <div class="navs">
       <button class="nv on" id="nv-home" onclick="go('home')">首页</button>
       <button class="nv" id="nv-points" onclick="go('points')">按课时</button>
@@ -1637,7 +1641,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
   </div>
 
   <footer>
-    <b>数据来源</b>：用户本地真题集（2020—2027 学年），覆盖深圳 9 个区统考卷与 18 所名校校卷，共 49 套七上道法期末／期中／月考试卷，合计 105 组材料题、249 个小问。<br>
+    <b>数据来源</b>：用户本地真题集（2020—2027 学年），覆盖深圳 9 个区统考卷与 18 所名校校卷，共 52 套七上道法期末／期中／月考试卷，合计 113 组材料题、287 个小问。<br>
     <b>说明</b>：材料、设问、参考答案与解析均取自原卷解析版，未改写；原卷未附答案的如实标注。<br>
     <b>使用</b>：练习进度、自评与待复习标记保存在本机浏览器，离线可用；清除浏览器数据会重置。
   </footer>
@@ -1648,7 +1652,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
   <button class="back" onclick="goBack()">返回上一层</button>
   <div class="sec" style="margin-top:4px">
     <div class="sh"><span class="sn">01</span><h2>按课时练习</h2><span class="rt" id="ptTotal"></span></div>
-    <p class="ssub">真题实际覆盖的 10 课按 4 个单元分组，展开后可见课时与考点题量。</p>
+    <p class="ssub">13 课（含跨课综合题）按 4 个单元分组，展开后可见课时与考点题量。</p>
     <div class="filters" id="unitFilter"></div>
     <div id="pointList"></div>
   </div>
@@ -1969,7 +1973,7 @@ body,.mcard,.mstem,.mat .mtext,.sub .stx,.qans .qt,.mexp .eb,
 
 <div class="tip"><b>最后 5 分钟做什么</b>：不写新内容，只做三件事——检查是否漏问（几个问号就要几段答案）、检查主体是否写对（青少年／国家）、检查每问是否分条。这三项检查平均能补回 2—3 分。</div>
 </div><div class="hbch" id="hbch-10"><h3><span class="no">第10章</span>全册高频考点速览</h3>
-<p class="lead">下表是本库 249 个设问按课次统计的命题热点，考前最后一遍就看这张表。</p>
+<p class="lead">下表是本库 287 个设问按课次统计的命题热点，考前最后一遍就看这张表。</p>
 
 <h4>按课次的核心结论</h4>
 <table>
