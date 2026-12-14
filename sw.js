@@ -1,64 +1,70 @@
-const BUILD = 'd5o';
-/* 只预缓存"应用外壳"+ 21KB 索引。详情分片按需加载后再缓存，
-   首屏不抢带宽，进练习也只等当前题所在片 */
+const BUILD = 'd5p';
+/* 应用外壳带版本号；数据片由 app.js 统一加 ?v=BUILD。
+   缓存策略：
+     · 带版本的脚本 / 数据 / 图片 → 缓存优先（同版本内容不变，零往返）
+     · 页面导航 → 网络优先，离线回退缓存
+     · 无版本代码 → 网络优先，避免新旧版本混用
+   发布新版本只需改 BUILD / index.html 版本号，旧缓存会在 activate 清掉。 */
+const V = '?v=' + BUILD;
 const CORE = [
-  "./","index.html","app.js",
-  "data/mmeta.js","data/mlesson.js","data/magg.js",
-  "data/mindex.js"
+  "./", "index.html",
+  "app.js" + V,
+  "data/mmeta.js" + V, "data/mlesson.js" + V,
+  "data/magg.js" + V, "data/mindex.js" + V
 ];
-/* 手册正文已静态写入 index.html，无需单独缓存 hb.js。 */
-const CONTENT_SCRIPTS = [];
-self.addEventListener('install', e=>{
+
+self.addEventListener('install', e => {
   e.waitUntil(caches.open(BUILD)
-    .then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>0))))
-    .then(()=>self.skipWaiting()));
+    .then(c => Promise.all(CORE.map(u => c.add(u).catch(() => 0))))
+    .then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e=>{
+self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks=>Promise.all(ks.filter(k=>k!==BUILD).map(k=>caches.delete(k))))
-    .then(()=>self.clients.claim()));
+    .then(ks => Promise.all(ks.filter(k => k !== BUILD).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
-self.addEventListener('fetch', e=>{
-  const req=e.request;
-  if(req.method!=='GET') return;
-  const u=new URL(req.url);
-  if(u.origin!==location.origin) return;
-  /* 导航请求：网络优先，离线回退缓存首页 */
-  if(req.mode==='navigate'){
-    e.respondWith(fetch(req).catch(()=>caches.match('index.html')));
+
+async function cacheFirst(req, revalidate) {
+  const c = await caches.open(BUILD);
+  const hit = await c.match(req);
+  if (hit) {
+    if (revalidate) {
+      fetch(req).then(f => { if (f && f.ok) c.put(req, f.clone()); }).catch(() => {});
+    }
+    return hit;
+  }
+  try {
+    const fresh = await fetch(req);
+    if (fresh && fresh.ok) c.put(req, fresh.clone()).catch(() => {});
+    return fresh;
+  } catch (err) {
+    const fallback = await c.match(req, { ignoreSearch: true });
+    return fallback || Response.error();
+  }
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const u = new URL(req.url);
+  if (u.origin !== location.origin) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).catch(() => caches.match('index.html')));
     return;
   }
-  /* 脚本/页面：网络优先，后台回填缓存。避免旧 app.js 被缓存后永不更新，
-     导致「点相似题跳转报没找到」这类新旧版本不一致的问题。
-     图片等静态资源仍走缓存优先，节省带宽。 */
-  /* 内容型脚本（手册正文）：缓存优先，回源后回填 */
-  const isContent = CONTENT_SCRIPTS.indexOf(u.pathname.split('/').pop()) >= 0;
-  if(isContent){
-    e.respondWith(caches.match(req).then(function(hit){
-      if(hit) return hit;
-      return fetch(req).then(function(r){
-        if(r && r.ok){ var cp=r.clone(); caches.open(BUILD).then(function(c){ c.put(req,cp); }); }
-        return r;
-      });
-    }).catch(function(){ return fetch(req); }));
+
+  const versioned = u.searchParams.has('v');
+  const isData = u.pathname.indexOf('/data/') >= 0;
+  const isImg = /\.(webp|png|jpe?g|gif|svg)$/i.test(u.pathname);
+  if (versioned || isData || isImg) {
+    e.respondWith(cacheFirst(req, isImg));   // 图片后台静默刷新；脚本按版本immutable
     return;
   }
-  const isCode = u.pathname.endsWith('.js') || u.pathname.endsWith('.html');
-  if(isCode){
-    e.respondWith(fetch(req).then(r=>{
-      if(r.ok){ const cp=r.clone(); caches.open(BUILD).then(c=>c.put(req,cp)); }
-      return r;
-    }).catch(()=>caches.match(req).then(hit=>hit||caches.match('index.html'))));
-    return;
-  }
-  e.respondWith(caches.match(req).then(hit=>{
-    if(hit) return hit;
-    return fetch(req).then(r=>{
-      if(r.ok && (u.pathname.endsWith('.webp')
-        ||u.pathname.endsWith('.jpg')||u.pathname.endsWith('.png'))){
-        const cp=r.clone(); caches.open(BUILD).then(c=>c.put(req,cp));
-      }
-      return r;
-    }).catch(()=>caches.match('index.html'));
-  }));
+
+  /* 兜底：无版本代码仍走网络优先，离线用缓存 */
+  e.respondWith(fetch(req).then(r => {
+    if (r.ok) { const cp = r.clone(); caches.open(BUILD).then(c => c.put(req, cp)); }
+    return r;
+  }).catch(() => caches.match(req).then(hit => hit || caches.match('index.html'))));
 });
