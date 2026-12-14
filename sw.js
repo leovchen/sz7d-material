@@ -1,4 +1,4 @@
-const BUILD = 'd5p';
+const BUILD = 'd6a';
 /* 应用外壳带版本号；数据片由 app.js 统一加 ?v=BUILD。
    缓存策略：
      · 带版本的脚本 / 数据 / 图片 → 缓存优先（同版本内容不变，零往返）
@@ -14,9 +14,9 @@ const CORE = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(BUILD)
-    .then(c => Promise.all(CORE.map(u => c.add(u).catch(() => 0))))
-    .then(() => self.skipWaiting()));
+  /* install 不做网络预缓存：慢源站会把安装卡在 installing，二次缓存永不生效。
+     只建缓存 + 秒激活，导航壳由 fetch 分支后台回填。 */
+  e.waitUntil(caches.open(BUILD).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
