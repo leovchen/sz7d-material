@@ -438,24 +438,72 @@ function cardHTML(q, opt){
   h+='<span class="qid" onclick="copyQid(\''+esc(q.qid)+'\',this)" title="点击复制 QID">'+esc(q.qid)+'</span>';
   h+='</div>';
 
-  if(q.stem) h+='<div class="mstem">'+paragraphs(q.stem)+'</div>';
+  /* 答题导语（如「阅读材料，回答问题」）在原卷里是整题的统一要求，
+     不该占「材料一」。这里识别后并入题干显示：文字完整保留、材料段不删除，
+     只是不贴材料标签；材料序号按真实内容重新计。 */
+  var LEAD_IN_RE=/^\s*(?:[（(]\s*\d+\s*分\s*[）)]\s*)?(?:阅读(?:下列|以下)?材料[，,、]?\s*(?:结合所学知识[，,]\s*)?(?:简要)?(?:回答(?:下列)?问题|回答以下问题|回答问题|完成(?:下列)?问题|完成任务)|情境分析[，,]\s*回答(?:下列)?问题|回答(?:下列)?问题)[。．.：:]?\s*/;
+  var leadParts=[];
+  var viewMats=(q.mats||[]).map(function(m){
+    var text=String(m.text||'');
+    var mm=LEAD_IN_RE.exec(text);
+    if(!mm) return m;
+    var lead=text.slice(0,mm[0].length).trim();
+    var rest=text.slice(mm[0].length).trim().replace(/^[（(]?共?\d+\s*分[）)]?[。．.]?\s*/,'').trim();
+    if(lead && leadParts.indexOf(lead)<0) leadParts.push(lead);
+    var o={text:rest}; o.imgs=m.imgs||[]; o.tables=m.tables||[]; return o;
+  });
+  var stemText=String(q.stem||'').trim();
+  if(leadParts.length) stemText=stemText?stemText+'\n'+leadParts.join('\n'):leadParts.join('\n');
+  if(stemText) h+='<div class="mstem">'+paragraphs(stemText)+'</div>';
 
   var srcLabel=esc((q.paper||'本题')+' 第'+(q.num||'')+'题');
+  /* 表格单元格里，原卷的多段文字常被压成一行：题号1．2．3．、
+     「甲方（…）：乙方（…）：」、记录一/二/三、①②③ 列项等。
+     这里按明确标记补 <br> 分段；只对纯文字单元格、且含标记时处理，避免破坏内嵌 <img>/<table>。 */
+  function wrapCellText(html){
+    return html.replace(/(<t[dh][^>]*>)([\s\S]*?)(<\/t[dh]>)/gi,function(all,open,inner,close){
+      if(/<[^>]+>/.test(inner)) return all;             // 单元格内含标签，跳过
+      var s=inner.trim();
+      if(s.length<40) return all;
+      var out=s;
+      // 问卷/多小题：若单元格内有 2 个以上「数字．」题号，则每个题号、
+      // 以及其 A．B．C．选项前都换行（年份用「年/月」不带全角点，不会误伤）
+      var qmarks=s.match(/[1-9][．、]/g)||[];
+      if(qmarks.length>=2){
+        out=out.replace(/(?=[1-9][．、]\s*\S)/g,'<br>')
+               .replace(/(?=[A-Z][．、]\s*\S)/g,'<br>');
+        return open+out.replace(/^<br>/,'').trim()+close;
+      }
+      // 题号：在「1．」「2．」前换行（前面是句号/选项/结尾等非数字）
+      out=out.replace(/(?<=[。；;)）])\s*(?=[1-9][．．、]\s*\S)/g,'<br>');
+      // 角色对话：「小敏：」「甲方（孩子）：」等，前面是句末时换行
+      out=out.replace(/(?<=[。！？；;])\s*(?=[\u4e00-\u9fa5]{1,6}[（(][^）)]{1,8}[）)]?[：:]|[\u4e00-\u9fa5]{1,4}[：:])/g,'<br>');
+      // 记录一、记录二、记录三
+      out=out.replace(/(?<=[。！？])\s*(?=记录[一二三四五六九十])/g,'<br>');
+      // 《标题》后紧跟正文（标题后直接是叙述文字）
+      out=out.replace(/(?<=》)(?=[\u4e00-\u9fa5]{4,})/g,'<br>');
+      // ①②③④ 列项前换行（前面是分号或文字）
+      out=out.replace(/(?<=[；;])\s*(?=[①②③④⑤⑥])/g,'<br>');
+      return out===s?all:open+out+close;
+    });
+  }
   function tblHTML(t){
-    return String(t||'').replace(/<img(?![^>]*\balt\s*=)/gi,'<img alt="表格配图 · '+srcLabel+'"');
+    var s=String(t||'').replace(/<img(?![^>]*\balt\s*=)/gi,'<img alt="表格配图 · '+srcLabel+'"');
+    return wrapCellText(s);
   }
 
-  var renderedTbl={}, renderedTblKeys=[];
-  (q.mats||[]).forEach(function(m,i){
+  var renderedTbl={}, renderedTblKeys=[], matVis=0;
+  viewMats.forEach(function(m,i){
     var hasText=!!(m.text||'').trim();
     var hasImg=m.imgs&&m.imgs.length;
     var hasTbl=m.tables&&m.tables.length;
     if(!hasText && !hasImg && !hasTbl) return;
-    h+='<div class="mat"><span class="mtag">材料'+matsNum(i)+'</span>';
+    var vis=matVis++;
+    h+='<div class="mat"><span class="mtag">材料'+matsNum(vis)+'</span>';
     if(hasText) h+='<div class="mtext">'+splitSrc(m.text)+'</div>';
     if(hasImg){
       h+='<div class="mimgs">'+m.imgs.map(function(u){
-        return '<img src="'+u+'" alt="材料'+(i+1)+'配图 · '+srcLabel+'" loading="lazy" data-zoom="1">';
+        return '<img src="'+u+'" alt="材料'+(vis+1)+'配图 · '+srcLabel+'" loading="lazy" data-zoom="1">';
       }).join('')+'</div>';
     }
     if(hasTbl){
