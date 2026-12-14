@@ -21,6 +21,7 @@ var esc=function(s){
 };
 var ALL=[];
 var META=window.MMETA||{total:0,subs:0,chunks:0};
+var MVER='d5p';   /* 数据片版本：更新题目后改这里，强制绕过旧缓存 */
 var ML=window.MLESSON||{lessonNames:{},unitNames:{},lessons:{},points:{},units:{},l2u:{}};
 var MG=window.MAGG||{};
 var LS='sz7d_mat', LSS='sz7d_mat_sess', LSR='sz7d_mat_res';
@@ -35,9 +36,12 @@ var DATA_READY=false, _dataP=null;
 /* 并行加载数据分片。
    注意：动态插入 <script> 默认按插入顺序串行下载执行（实测 5 片要 10s），
    所以这里用 fetch + 间接 eval 并行拉取，代码里只有 window.MD_n=[...] 赋值，安全。 */
+function verURL(src){
+  return src+(src.indexOf('?')>=0?'&':'?')+'v='+MVER;
+}
 function loadScript(src,tries){
   tries=tries||0;
-  var url=src+(tries?'?r='+tries:'');
+  var url=verURL(src)+(tries?'&r='+tries:'');
   return fetch(url,{cache:'force-cache'}).then(function(r){
     if(!r.ok) throw new Error(r.status+' '+src);
     return r.text();
