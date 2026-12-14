@@ -21,7 +21,7 @@ var esc=function(s){
 };
 var ALL=[];
 var META=window.MMETA||{total:0,subs:0,chunks:0};
-var MVER='d5p';   /* 数据片版本：更新题目后改这里，强制绕过旧缓存 */
+var MVER='d6a';   /* 数据片版本：更新题目后改这里，强制绕过旧缓存 */
 var ML=window.MLESSON||{lessonNames:{},unitNames:{},lessons:{},points:{},units:{},l2u:{}};
 var MG=window.MAGG||{};
 var LS='sz7d_mat', LSS='sz7d_mat_sess', LSR='sz7d_mat_res';
@@ -41,7 +41,10 @@ function verURL(src){
 }
 function loadScript(src,tries){
   tries=tries||0;
-  var url=verURL(src)+(tries?'&r='+tries:'');
+  /* 首次走境内 CDN；失败重试回退同源，避免 jsDelivr 抖动导致题库全挂 */
+  /* 首次 cdnUrl 已带 ?v；重试同源用 verURL 带版本，避免重复拼 v */
+  var base=(tries===0&&window.cdnUrl)?window.cdnUrl(src):verURL(src);
+  var url=base+(tries?(base.indexOf('?')<0?'?':'&')+'r='+tries:'');
   return fetch(url,{cache:'force-cache'}).then(function(r){
     if(!r.ok) throw new Error(r.status+' '+src);
     return r.text();
@@ -489,6 +492,7 @@ function cardHTML(q, opt){
   }
   function tblHTML(t){
     var s=String(t||'').replace(/<img(?![^>]*\balt\s*=)/gi,'<img alt="表格配图 · '+srcLabel+'"');
+    if(window.imgUrl) s=s.replace(/(\bsrc=")(images\/[^"]+)(")/g,function(m,x,u,y){return x+window.imgUrl(u)+y;});
     return wrapCellText(s);
   }
 
@@ -503,7 +507,7 @@ function cardHTML(q, opt){
     if(hasText) h+='<div class="mtext">'+splitSrc(m.text)+'</div>';
     if(hasImg){
       h+='<div class="mimgs">'+m.imgs.map(function(u){
-        return '<img src="'+u+'" alt="材料'+(vis+1)+'配图 · '+srcLabel+'" loading="lazy" data-zoom="1">';
+        return '<img src="'+(window.imgUrl?window.imgUrl(u):u)+'" alt="材料'+(vis+1)+'配图 · '+srcLabel+'" loading="lazy" data-zoom="1">';
       }).join('')+'</div>';
     }
     if(hasTbl){
@@ -533,7 +537,7 @@ function cardHTML(q, opt){
   var rest=(q.imgs||[]).filter(function(u){ return !used[u] && !used[u.replace(/^images\//,'')]; });
   if(rest.length){
     h+='<div class="qimgs">'+rest.map(function(u){
-      return '<img src="'+u+'" alt="题目配图 · '+srcLabel+'" loading="lazy" data-zoom="1">';
+      return '<img src="'+(window.imgUrl?window.imgUrl(u):u)+'" alt="题目配图 · '+srcLabel+'" loading="lazy" data-zoom="1">';
     }).join('')+'</div>';
   }
 
